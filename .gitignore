@@ -1,0 +1,43 @@
+*.vscode/
+
+# build artifacts
+build/
+*.coe
+*.mem
+*.mif
+*.o
+*.elf
+*.asm
+*.out
+*.hex
+*_wrapper.v
+*.json
+*.cf
+*.dSYM
+
+# logs and dumps
+*.gdb*
+*.log
+*.vcd
+*.fst
+*.ghw
+
+# host executables
+*sw/image_gen/image_gen
+*.exe
+
+neorv32/neorv32/rtl/file_list_cpu.f
+neorv32/neorv32/rtl/file_list_soc.f
+neorv32/neorv32/rtl/generate_file_lists.sh
+neorv32/neorv32/rtl/system_integration/
+neorv32/neorv32/rtl/test_setups/
+neorv32/neorv32/rtl/verilog/
+neorv32/neorv32/sim/
+neorv32/neorv32/sw/example/
+neorv32/neorv32/sw/ocd-firmware/
+neorv32/neorv32/sw/openocd/
+neorv32/neorv32/sw/svd/
+
+# large HDL files generated in generate_verilog_netlist
+generate_verilog_netlist/*.vhd
+generate_verilog_netlist/*.v

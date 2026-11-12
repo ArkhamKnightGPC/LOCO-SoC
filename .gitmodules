@@ -1,0 +1,3 @@
+[submodule "LOCO-SHA3"]
+	path = LOCO-SHA3
+	url = https://github.com/ArkhamKnightGPC/LOCO-SHA3
