@@ -8,10 +8,12 @@
 
 #include "neorv32_custom_helpers.h"
 
-#if defined(CATEGORY_1)
-#define SHA3_MODE 0
-#else
-#define SHA3_MODE 1
+#if defined(USE_CROSS)
+   #if defined(CATEGORY_1)
+      #define SHA3_MODE 0
+   #else
+      #define SHA3_MODE 1
+   #endif
 #endif
 
 /* REG[0] bit 0: clear (asserted to clear LOCO-SHAKE registers)

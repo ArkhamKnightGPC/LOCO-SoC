@@ -212,6 +212,140 @@ void run_CROSS_VERIFY_accelerated_test(
 #endif
 
 #if defined(USE_SLHDSA)
+
+// same as the custom hash test we did for CROSS. let's check the new LOCO-SHAKE versions of functions work!
+void run_slh_param_test(){
+  const slh_param_t *ref = &slh_dsa_shake_128f;
+  const slh_param_t *hw  = &slh_dsa_LOCO_SHAKE_128f;
+
+  size_t n = ref->n;
+  size_t m_len = ref->m;
+
+  slh_var_t var_ref, var_hw;
+  uint8_t out_ref[SLH_MAX_M] = {0};
+  uint8_t out_hw[SLH_MAX_M]  = {0};
+
+  /* Simple constant inputs */
+  uint8_t sk[4 * SLH_MAX_N];
+  uint8_t in1[SLH_MAX_N], in2[SLH_MAX_N], r[SLH_MAX_N];
+  uint8_t msg[32], ctx[4];
+
+  memset(sk,  0x11, sizeof(sk));
+  memset(in1, 0x22, sizeof(in1));
+  memset(in2, 0x33, sizeof(in2));
+  memset(r,   0x44, sizeof(r));
+  memset(msg, 0x55, sizeof(msg));
+  memset(ctx, 0x66, sizeof(ctx));
+
+  ref->mk_var(&var_ref, NULL, sk, ref);
+  hw->mk_var(&var_hw,   NULL, sk, hw);
+  neorv32_uart0_printf("\nMK_VAR\n");
+  neorv32_uart0_printf("REF: ");
+  print_hex_bytes(var_ref.pk_seed, n);
+  neorv32_uart0_printf("\n");
+  neorv32_uart0_printf("ACC: ");
+  print_hex_bytes(var_hw.pk_seed, n);
+  neorv32_uart0_printf("\n");
+
+  adrs_zero(&var_ref);
+  adrs_set_layer_address(&var_ref, 1);
+  adrs_set_tree_address(&var_ref, 42);
+
+  adrs_zero(&var_hw);
+  adrs_set_layer_address(&var_hw, 1);
+  adrs_set_tree_address(&var_hw, 42);
+
+  ref->h_f(&var_ref, out_ref, in1);
+  hw->h_f(&var_hw,   out_hw,  in1);
+  neorv32_uart0_printf("\nH_F\n");
+  neorv32_uart0_printf("REF: ");
+  print_hex_bytes(out_ref, n);
+  neorv32_uart0_printf("\n");
+  neorv32_uart0_printf("ACC: ");
+  print_hex_bytes(out_hw, n);
+  neorv32_uart0_printf("\n");
+
+  ref->h_h(&var_ref, out_ref, in1, in2);
+  hw->h_h(&var_hw,   out_hw,  in1, in2);
+  neorv32_uart0_printf("\nH_H\n");
+  neorv32_uart0_printf("REF: ");
+  print_hex_bytes(out_ref, n);
+  neorv32_uart0_printf("\n");
+  neorv32_uart0_printf("ACC: ");
+  print_hex_bytes(out_hw, n);
+  neorv32_uart0_printf("\n");
+
+  ref->h_t(&var_ref, out_ref, msg, sizeof(msg));
+  hw->h_t(&var_hw,   out_hw,  msg, sizeof(msg));
+  neorv32_uart0_printf("\nH_T\n");
+  neorv32_uart0_printf("REF: ");
+  print_hex_bytes(out_ref, n);
+  neorv32_uart0_printf("\n");
+  neorv32_uart0_printf("ACC: ");
+  print_hex_bytes(out_hw, n);
+  neorv32_uart0_printf("\n");
+
+  ref->prf(&var_ref, out_ref);
+  hw->prf(&var_hw,   out_hw);
+  neorv32_uart0_printf("\nPRF\n");
+  neorv32_uart0_printf("REF: ");
+  print_hex_bytes(out_ref, n);
+  neorv32_uart0_printf("\n");
+  neorv32_uart0_printf("ACC: ");
+  print_hex_bytes(out_hw, n);
+  neorv32_uart0_printf("\n");
+
+  ref->prf_msg(&var_ref, out_ref, r, msg, sizeof(msg), ctx, sizeof(ctx));
+  hw->prf_msg(&var_hw,   out_hw,  r, msg, sizeof(msg), ctx, sizeof(ctx));
+  neorv32_uart0_printf("\nPRF_MSG\n");
+  neorv32_uart0_printf("REF: ");
+  print_hex_bytes(out_ref, n);
+  neorv32_uart0_printf("\n");
+  neorv32_uart0_printf("ACC: ");
+  print_hex_bytes(out_hw, n);
+  neorv32_uart0_printf("\n");
+
+  ref->h_msg(&var_ref, out_ref, r, msg, sizeof(msg), ctx, sizeof(ctx));
+  hw->h_msg(&var_hw,   out_hw,  r, msg, sizeof(msg), ctx, sizeof(ctx));
+  neorv32_uart0_printf("\nH_MSG\n");
+  neorv32_uart0_printf("REF: ");
+  print_hex_bytes(out_ref, m_len);
+  neorv32_uart0_printf("\n");
+  neorv32_uart0_printf("ACC: ");
+  print_hex_bytes(out_hw, m_len);
+  neorv32_uart0_printf("\n");
+
+  ref->chain(&var_ref, out_ref, in1, 0, 4);
+  hw->chain(&var_hw,   out_hw,  in1, 0, 4);
+  neorv32_uart0_printf("\nCHAIN\n");
+  neorv32_uart0_printf("REF: ");
+  print_hex_bytes(out_ref, n);
+  neorv32_uart0_printf("\n");
+  neorv32_uart0_printf("ACC: ");
+  print_hex_bytes(out_hw, n);
+  neorv32_uart0_printf("\n");
+
+  ref->wots_chain(&var_ref, out_ref, 4);
+  hw->wots_chain(&var_hw,   out_hw,  4);
+  neorv32_uart0_printf("\nWOTS_CHAIN\n");
+  neorv32_uart0_printf("REF: ");
+  print_hex_bytes(out_ref, n);
+  neorv32_uart0_printf("\n");
+  neorv32_uart0_printf("ACC: ");
+  print_hex_bytes(out_hw, n);
+  neorv32_uart0_printf("\n");
+
+  ref->fors_hash(&var_ref, out_ref, 1);
+  hw->fors_hash(&var_hw,   out_hw,  1);
+  neorv32_uart0_printf("\nFORS_HASH\n");
+  neorv32_uart0_printf("REF: ");
+  print_hex_bytes(out_ref, n);
+  neorv32_uart0_printf("\n");
+  neorv32_uart0_printf("ACC: ");
+  print_hex_bytes(out_hw, n);
+  neorv32_uart0_printf("\n");
+}
+
 void run_SLHDSA_KEYGEN_ref_test(
   uint8_t *sk,
   uint8_t *pk,
@@ -231,7 +365,26 @@ void run_SLHDSA_KEYGEN_ref_test(
   neorv32_uart0_printf("\n");
 }
 
-void run_SLHDSA_SIGN_ref_test(
+void run_SLHDSA_KEYGEN_accelerated_test(
+  uint8_t *sk,
+  uint8_t *pk,
+  const slh_param_t *prm
+){
+  neorv32_uart0_printf("\nACCELERATED WITH LOCO-SHAKE\n");
+  reset_HPMs();
+  slh_keygen_LOCO_SHAKE(sk, pk, prm);
+  print_HPMs();
+
+  neorv32_uart0_printf("\nSK: ");;
+  print_hex_bytes(sk, skByteLen);
+
+  neorv32_uart0_printf("\nPK: ");
+  print_hex_bytes(pk, pkByteLen);
+
+  neorv32_uart0_printf("\n");
+}
+
+void run_SLHDSA_SIGN_accelerated_test(
   uint8_t *sig,
   const uint8_t *m,
   size_t m_sz,
@@ -239,9 +392,9 @@ void run_SLHDSA_SIGN_ref_test(
   const uint8_t *addrnd,
   const slh_param_t *prm
 ){
-  neorv32_uart0_printf("\nREFERENCE\n");
+  neorv32_uart0_printf("\nACCELERATED WITH LOCO-SHAKE\n");
   reset_HPMs();
-  slh_sign(sig, m, m_sz, NULL, 0, sk, addrnd, prm);
+  slh_sign_LOCO_SHAKE(sig, m, m_sz, NULL, 0, sk, addrnd, prm);
   print_HPMs();
 
   neorv32_uart0_printf("\nsig: ");
@@ -249,7 +402,7 @@ void run_SLHDSA_SIGN_ref_test(
   neorv32_uart0_printf("\n");
 }
 
-void run_SLHDSA_VERIFY_ref_test(
+void run_SLHDSA_VERIFY_accelerated_test(
   const uint8_t *m,
   size_t m_sz,
   const uint8_t *sig,
@@ -257,9 +410,9 @@ void run_SLHDSA_VERIFY_ref_test(
   const uint8_t *pk,
   const slh_param_t *prm
 ){
-  neorv32_uart0_printf("\nREFERENCE\n");
+  neorv32_uart0_printf("\nACCELERATED WITH LOCO-SHAKE\n");
   reset_HPMs();
-  uint8_t verify = slh_verify(m, m_sz, sig, sig_sz, NULL, 0, pk, prm);
+  uint8_t verify = slh_verify_LOCO_SHAKE(m, m_sz, sig, sig_sz, NULL, 0, pk, prm);
   print_HPMs();
 
   neorv32_uart0_printf("\nverify: ");

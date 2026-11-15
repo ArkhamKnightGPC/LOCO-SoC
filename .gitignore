@@ -26,17 +26,19 @@ build/
 *sw/image_gen/image_gen
 *.exe
 
-neorv32/neorv32/rtl/file_list_cpu.f
-neorv32/neorv32/rtl/file_list_soc.f
-neorv32/neorv32/rtl/generate_file_lists.sh
-neorv32/neorv32/rtl/system_integration/
-neorv32/neorv32/rtl/test_setups/
-neorv32/neorv32/rtl/verilog/
-neorv32/neorv32/sim/
-neorv32/neorv32/sw/example/
-neorv32/neorv32/sw/ocd-firmware/
-neorv32/neorv32/sw/openocd/
-neorv32/neorv32/sw/svd/
+neorv32/rtl/file_list_cpu.f
+neorv32/rtl/file_list_soc.f
+neorv32/rtl/generate_file_lists.sh
+neorv32/rtl/system_integration/
+neorv32/rtl/test_setups/
+neorv32/rtl/verilog/
+neorv32/sim/
+neorv32/sw/example/
+neorv32/sw/bootloader/
+neorv32/sw/image_gen/
+neorv32/sw/ocd-firmware/
+neorv32/sw/openocd/
+neorv32/sw/svd/
 
 # large HDL files generated in generate_verilog_netlist
 generate_verilog_netlist/*.vhd
