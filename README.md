@@ -1,10 +1,10 @@
 # LOCO-SoC: a RISC-V System Integrating the LOCO-SHA3 Coprocessor
 
-This repository contains a [NEORV32-based](https://github.com/stnolting/neorv32) RISC-V System-on-Chip(SoC) integrating the [LOCO-SHA3](https://github.com/ArkhamKnightGPC/LOCO-SHA3) loosely-coupled SHA-3 coprocessor via the [NEORV32 Stream Link Interface (SLINK)](https://stnolting.github.io/neorv32/#_stream_link_interface_slink) and [memory-mapped control registers](https://stnolting.github.io/neorv32/#_custom_functions_subsystem_cfs).
+This repository contains a [NEORV32-based](https://github.com/stnolting/neorv32) RISC-V System-on-Chip(SoC) integrating the [LOCO-SHAKE](https://github.com/ArkhamKnightGPC/LOCO-SHA3) loosely-coupled SHA-3 coprocessor via the [NEORV32 Stream Link Interface (SLINK)](https://stnolting.github.io/neorv32/#_stream_link_interface_slink) and [memory-mapped control registers](https://stnolting.github.io/neorv32/#_custom_functions_subsystem_cfs).
 
 LOCO-SHA3 is a dedicated digital hardware architecture for [SHA-3 hash and extendable-output functions](https://csrc.nist.gov/pubs/fips/202/final). In this repo, the LOCO-SHAKE variant of LOCO-SHA3 is used as a hardware accelerator for SHA-3 security primitives targeting post-quantum digital signature schemes:
 - code-based scheme [CROSS](https://cross-crypto.com/);
-- hash-based scheme [SPHINCS+](https://sphincs.org/).
+- hash-based scheme [SLH-DSA](https://sphincs.org/).
 
 > The RISC-V system built here is used **to collect runtime metrics for both reference and accelerated versions of the targeted schemes**.
 
@@ -35,7 +35,10 @@ It is important to add the install directory to *PATH* in your system's *.bashrc
 The NEORV32 bootloader is initialized directly into the read-only internal instruction memory (**neorv32_bootrom_image.vhd**) and the application code for the LOCO-SoC experiments is then loaded via UART. To compile and generate a **neorv32_exe.bin** executable, run
 ```
 cd neorv32/neorv32/sw/firmware
-make clean_all exe
+# to compile SLH-DSA experiments
+make clean_all exe ALGO=SLHDSA
+# to compile CROSS experiments
+make clean_all exe ALGO=SLHDSA
 ```
 
 **OBS:** Dynamic memory allocation for matrices and vectors can cause stack overflow exception in the NEORV32 runtime environment. For this reason the code was modified in favor of static memory allocation, so memory requirements can be verified at compile time.
@@ -54,7 +57,5 @@ A constraints file **nexys4_ddr.xdc** is provided for setup on Vivado. Scripts t
 
 ## Timing closure
 
-Synthesis with the Nexys4 DDR's onboard 100MHz clock results in setup violations at the LOCO-SHA3 decoupling buffer entity. To work around this violation, LOCO-SoC instantiates a PLL with a lower frequency 80MHz output clock. To generate the PLL sources, use the **Vivado IP Catalog's Clocking Wizard**.
-
-![](images/decoupling_buffer_SETUP_VIOLATIONS.PNG)
+Synthesis for LOCO-SoC with the Nexys4 DDR's onboard 100MHz clock results in setup violations during static timing analysis, that shows endpoints at the LOCO-SHA3 decoupling buffer entity. To work around this violation, LOCO-SoC instantiates a PLL with a lower frequency 80MHz output clock. To generate the PLL sources, use the **Vivado IP Catalog's Clocking Wizard**.
 

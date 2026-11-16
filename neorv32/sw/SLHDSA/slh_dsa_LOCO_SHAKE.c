@@ -279,6 +279,51 @@ static void shake_wots_chain(slh_var_t *var, uint8_t *tmp, uint32_t s)
   shake_chain(var, tmp, tmp, 0, s);
 }
 
+static void shake_fors_hash(slh_var_t *var, uint8_t *tmp, uint32_t s)
+{
+  /* PRF secret key */
+  adrs_set_type(var, ADRS_FORS_PRF);
+  adrs_set_tree_height(var, 0);
+  shake_prf(var, tmp);
+
+  /* hash it again */
+  if (s == 1)
+  {
+    adrs_set_type(var, ADRS_FORS_TREE);
+    shake_f(var, tmp, tmp);
+  }
+}
+
+static void shake_t(slh_var_t *var, uint8_t *h, const uint8_t *m, size_t m_sz)
+{
+  sha3_var_t sha3;
+  size_t n = var->prm->n;
+
+  shake256_init(&sha3);
+  shake_update(&sha3, var->pk_seed, n);
+  shake_update(&sha3, (const uint8_t *)var->adrs->u8, 32);
+  shake_update(&sha3, m, m_sz);
+
+  shake_out(&sha3, h, n);
+}
+
+/* H(PK.seed, ADRS, M2 ) = SHAKE256(PK.seed || ADRS || M2, 8n) */
+
+static void shake_h(slh_var_t *var, uint8_t *h, const uint8_t *m1,
+                    const uint8_t *m2)
+{
+  sha3_var_t sha3;
+  size_t n = var->prm->n;
+
+  shake256_init(&sha3);
+  shake_update(&sha3, var->pk_seed, n);
+  shake_update(&sha3, (const uint8_t *)var->adrs->u8, 32);
+  shake_update(&sha3, m1, n);
+  shake_update(&sha3, m2, n);
+
+  shake_out(&sha3, h, n);
+}
+
 /* LOCO-SHAKE versions of SLH-DSA parameter sets */
 const slh_param_t slh_dsa_LOCO_SHAKE_128s = {
     "SLH-DSA-SHAKE-128s", 16, 63, 7, 9, 12, 14, 4, 30,
@@ -289,9 +334,9 @@ const slh_param_t slh_dsa_LOCO_SHAKE_128s = {
 
 const slh_param_t slh_dsa_LOCO_SHAKE_128f = {
     "SLH-DSA-SHAKE-128f", 16, 66, 22, 3, 6, 33, 4, 34,
-    LOCO_SHAKE_mk_var, LOCO_SHAKE_chain, LOCO_SHAKE_wots_chain,
-    LOCO_SHAKE_fors_hash, LOCO_SHAKE_h_msg, LOCO_SHAKE_prf,
-    LOCO_SHAKE_prf_msg, LOCO_SHAKE_f, LOCO_SHAKE_h, LOCO_SHAKE_t
+    LOCO_SHAKE_mk_var, shake_chain, shake_wots_chain,
+    shake_fors_hash, LOCO_SHAKE_h_msg, LOCO_SHAKE_prf,
+    LOCO_SHAKE_prf_msg, LOCO_SHAKE_f, shake_h, shake_t
 };
 
 const slh_param_t slh_dsa_LOCO_SHAKE_192s = {

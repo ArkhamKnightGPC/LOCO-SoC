@@ -8,9 +8,6 @@ OPTIM    = -DSPEED
 NOTREES  = -DNO_TREES
 SKIP_ASSERT = -DSKIP_ASSERT
 
-# SLHDSA PARAMETERS
-
-
 ############################################
 
 # Override default CPU ISA

@@ -43,3 +43,5 @@ neorv32/sw/svd/
 # large HDL files generated in generate_verilog_netlist
 generate_verilog_netlist/*.vhd
 generate_verilog_netlist/*.v
+synthesis_metrics/*.vhd
+synthesis_metrics/*.v

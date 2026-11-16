@@ -384,6 +384,24 @@ void run_SLHDSA_KEYGEN_accelerated_test(
   neorv32_uart0_printf("\n");
 }
 
+void run_SLHDSA_SIGN_ref_test(
+  uint8_t *sig,
+  const uint8_t *m,
+  size_t m_sz,
+  const uint8_t *sk,
+  const uint8_t *addrnd,
+  const slh_param_t *prm
+){
+  neorv32_uart0_printf("\nREFERENCE\n");
+  reset_HPMs();
+  slh_sign(sig, m, m_sz, NULL, 0, sk, addrnd, prm);
+  print_HPMs();
+
+  neorv32_uart0_printf("\nsig: ");
+  print_hex_bytes(sig, sigByteLen);
+  neorv32_uart0_printf("\n");
+}
+
 void run_SLHDSA_SIGN_accelerated_test(
   uint8_t *sig,
   const uint8_t *m,
@@ -399,6 +417,24 @@ void run_SLHDSA_SIGN_accelerated_test(
 
   neorv32_uart0_printf("\nsig: ");
   print_hex_bytes(sig, sigByteLen);
+  neorv32_uart0_printf("\n");
+}
+
+void run_SLHDSA_VERIFY_ref_test(
+  const uint8_t *m,
+  size_t m_sz,
+  const uint8_t *sig,
+  size_t sig_sz,
+  const uint8_t *pk,
+  const slh_param_t *prm
+){
+  neorv32_uart0_printf("\nREFERENCE\n");
+  reset_HPMs();
+  uint8_t verify = slh_verify(m, m_sz, sig, sig_sz, NULL, 0, pk, prm);
+  print_HPMs();
+
+  neorv32_uart0_printf("\nverify: ");
+  print_hex_bytes(&verify, sizeof(verify));
   neorv32_uart0_printf("\n");
 }
 

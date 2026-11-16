@@ -90,7 +90,7 @@ int main() {
   //run_SLHDSA_SIGN_ref_test(slhdsa_sig, m, mlen, slhdsa_sk, entropy, &slh_dsa_shake_128f);
   run_SLHDSA_SIGN_accelerated_test(slhdsa_sig, m, mlen, slhdsa_sk, entropy, &slh_dsa_LOCO_SHAKE_128f);
 
-  neorv32_uart0_printf("CROSS VERIFY TEST\n");
+  neorv32_uart0_printf("SLHDSA VERIFY TEST\n");
   //run_SLHDSA_VERIFY_ref_test(m, mlen, slhdsa_sig, sigByteLen, slhdsa_pk, &slh_dsa_shake_128f);
   run_SLHDSA_VERIFY_accelerated_test(m, mlen, slhdsa_sig, sigByteLen, slhdsa_pk, &slh_dsa_LOCO_SHAKE_128f);
   #endif
