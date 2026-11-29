@@ -18,10 +18,10 @@ end entity LOCO_SoC;
 architecture rtl of LOCO_SoC is
 
 -- System clock is 100MHz on Nexys4 DDR
--- we used Vivado IP Catalog's Clock Wizard to generate a PLL with an 80MHz output clock to solve setup timing violations in the LOCO_SHAKE decoupling buffer
+-- we used Vivado IP Catalog's Clock Wizard to generate a PLL with an 80MHz output clock to solve setup timing violations in the NEORV32 SLINK buffers
 constant CLOCK_FREQUENCY: natural := 80000000;
 
-constant IMEM_SIZE: natural := 128*1024; --instruction memory size (128 KiB)
+constant IMEM_SIZE: natural := 64*1024; --instruction memory size (64 KiB)
 constant DMEM_SIZE: natural := 256*1024; --data memory size (256 KiB)
 
 signal internal_gpio_o: std_logic_vector(31 downto 0);
@@ -35,6 +35,7 @@ signal LOCO_SHAKE_output_length: integer;
 constant zeros: std_logic_vector(23 downto 0) := (others=>'0');
 signal LOCO_SHAKE_din_valid, LOCO_SHAKE_last_block, LOCO_SHAKE_serial_out_valid, LOCO_SHAKE_done: std_logic;
 signal slink_rx, slink_tx: std_logic_vector(31 downto 0);
+signal slink_rx_rdy, gated_sys_clk, slink_tx_rdy: std_logic;
 signal LOCO_SHAKE_din, LOCO_SHAKE_serial_out: std_logic_vector(7 downto 0);
 
 -- Clock Wizard IP component definition
@@ -69,6 +70,7 @@ begin
 	LOCO_SHAKE_inst: entity work.LOCO_SHAKE port map(
       clk => sys_clk,
       rst_n => sys_rst_n,
+	  clock_en => slink_rx_rdy, -- make sure SLINK output stream never arrives at full buffer
       clear => LOCO_SHAKE_clear,
       sha3_mode => LOCO_SHAKE_sha3_mode,
       output_length => LOCO_SHAKE_output_length,
@@ -77,6 +79,7 @@ begin
       last_block => LOCO_SHAKE_last_block,
       serial_out => LOCO_SHAKE_serial_out,
       serial_out_valid => LOCO_SHAKE_serial_out_valid,
+	  ready_to_receive_data => slink_tx_rdy, -- make sure SLINK input stream is received only at intended states in FSM
       done => LOCO_SHAKE_done
     );
 
@@ -97,8 +100,9 @@ begin
 			IO_UART0_EN => true,
 			IO_CFS_EN => true,
 			IO_SLINK_EN => true,
-			IO_SLINK_RX_FIFO => 32768, -- RX FIFO depth, has to be a power of two
-    		IO_SLINK_TX_FIFO => 32768,  -- TX FIFO depth, has to be a power of two
+			-- resource utilization on Nexys4 DDR allows for big SLINK buffers
+			IO_SLINK_RX_FIFO => 32768, -- RX FIFO depth, has to be a power of two (max 32768)
+    		IO_SLINK_TX_FIFO => 32768,  -- TX FIFO depth, has to be a power of two (max 32768)
 			-- enable Hardware Performance Monitors
 			RISCV_ISA_Zicntr => true,
 			RISCV_ISA_Zihpm => true,
@@ -117,11 +121,11 @@ begin
 			-- Stream Link Interface (available if IO_SLINK_EN = true) --
 			slink_rx_dat_i => slink_rx,  		-- RX input data
 			slink_rx_val_i => LOCO_SHAKE_serial_out_valid,   -- RX valid input
-			slink_rx_rdy_o => open,		                -- RX ready to receive
+			slink_rx_rdy_o => slink_rx_rdy,	           -- RX ready to receive
 			slink_tx_dat_o => slink_tx,                -- TX output data
-			slink_tx_val_o => LOCO_SHAKE_din_valid,          -- TX valid output
-			slink_tx_lst_o => LOCO_SHAKE_last_block,         -- TX last element of stream
-			slink_tx_rdy_i => '1'                       -- TX ready to send
+			slink_tx_val_o => LOCO_SHAKE_din_valid,    -- TX valid output
+			slink_tx_lst_o => LOCO_SHAKE_last_block,   -- TX last element of stream
+			slink_tx_rdy_i => slink_tx_rdy             -- TX ready to send
 		);
 
         -- SLINK has a 32-bit interface  => truncate for compatibility with 8-bit LOCO_SHAKE
