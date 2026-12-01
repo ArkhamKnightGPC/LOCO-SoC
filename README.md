@@ -57,5 +57,5 @@ A constraints file **nexys4_ddr.xdc** is provided for setup on Vivado. Scripts t
 
 ## Timing closure
 
-Synthesis for LOCO-SoC with the Nexys4 DDR's onboard 100MHz clock results in setup violations during static timing analysis, that shows endpoints at the LOCO-SHA3 decoupling buffer entity. To work around this violation, LOCO-SoC instantiates a PLL with a lower frequency 80MHz output clock. To generate the PLL sources, use the **Vivado IP Catalog's Clocking Wizard**.
+Synthesis for LOCO-SoC with the Nexys4 DDR's onboard 100MHz clock results in setup violations during static timing analysis, that shows endpoints at the NEORV32 SLINK buffers. To work around this violation, LOCO-SoC instantiates a PLL with a lower frequency 80MHz output clock. To generate the PLL sources, use the **Vivado IP Catalog's Clocking Wizard**.
 
