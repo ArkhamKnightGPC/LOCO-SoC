@@ -74,6 +74,10 @@
 /******************************************************************************/
 /****************************** RSDP Parameters *******************************/
 /******************************************************************************/
+
+#define REDUCED_T 32
+#define REDUCED_W 16
+
 #if defined(RSDP)
 /********************************* Category 1 *********************************/
 #if defined(CATEGORY_1)
@@ -82,8 +86,8 @@
 #define   K ( 76)
 
 #if defined(SPEED)
-#define   T (157)
-#define   W ( 82)
+#define   T REDUCED_T // reduced values used for results reported in the project monograph
+#define   W REDUCED_W // original values are T=157 and W=82
 #define POSITION_IN_FW_STRING_T uint16_t
 #elif defined(BALANCED)
 #define   T (256)
@@ -160,8 +164,8 @@
 #define   M ( 25)
 
 #if defined(SPEED)
-#define   T (147)
-#define   W (76)
+#define   T REDUCED_T // reduced values used for results reported in the project monograph
+#define   W REDUCED_W // original values are T=147 and W=76
 #define POSITION_IN_FW_STRING_T uint8_t
 #elif defined(BALANCED)
 #define   T (256)

@@ -72,7 +72,8 @@ void run_slh_param_test();
 static uint8_t slhdsa_pk[pkByteLen];
 #define skByteLen 64
 static uint8_t slhdsa_sk[skByteLen];
-#define sigByteLen 17088
+//#define sigByteLen 17088
+#define sigByteLen 1200
 static uint8_t slhdsa_sig[sigByteLen];
 
 void run_SLHDSA_KEYGEN_ref_test(

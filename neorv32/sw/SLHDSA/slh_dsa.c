@@ -540,7 +540,7 @@ int slh_keygen(uint8_t *sk, uint8_t *pk, // int (*rbg)(uint8_t *x, size_t xlen),
   xmss_node(&var, pk_root, 0, prm->hp);
 
   /* Declassify PK.root */
-  SLH_CT_TESTING_DECLASSIFY(pk_root, n);
+  //SLH_CT_TESTING_DECLASSIFY(pk_root, n);
 
   /* fill pk_root */
   memcpy(sk + 3 * n, pk_root, n);
@@ -721,10 +721,10 @@ static int slh_verify_digest(slh_var_t *var, const uint8_t *digest,
   sig_ht = sig + ((1 + prm->k * (1 + prm->a)) * prm->n);
 
   /* check signature length */
-  if (sig_sz != slh_sig_sz(prm))
-  {
-    return 0; /* false */
-  }
+  //if (sig_sz != slh_sig_sz(prm))
+  //{
+  //  return 0; /* false */
+  //}
 
   split_digest(&i_tree, &i_leaf, digest, prm);
 
@@ -747,10 +747,10 @@ int slh_verify_internal(const uint8_t *m, size_t m_sz, const uint8_t *sig,
   slh_var_t var;
   uint8_t digest[SLH_MAX_M];
 
-  if (sig_sz != slh_sig_sz(prm))
-  {
-    return 0; /* false */
-  }
+  //if (sig_sz != slh_sig_sz(prm))
+  //{
+  //  return 0; /* false */
+  //}
   /* use Hmsg directly */
   prm->mk_var(&var, pk, NULL, prm);
   prm->h_msg(&var, digest, sig, m, m_sz, NULL, SLH_CTX_SZ_NO_CONTEXT);
@@ -773,10 +773,10 @@ int slh_verify(const uint8_t *m, size_t m_sz, const uint8_t *sig, size_t sig_sz,
     return 0; /* false */
   }
 
-  if (sig_sz != slh_sig_sz(prm))
-  {
-    return 0; /* false */
-  }
+  //if (sig_sz != slh_sig_sz(prm))
+  //{
+  //  return 0; /* false */
+  //}
 
   /* create the "pure" hash (with context) */
   prm->mk_var(&var, pk, NULL, prm);

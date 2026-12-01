@@ -258,15 +258,17 @@ const slh_param_t slh_dsa_shake_128s = {/* .alg_id = */ "SLH-DSA-SHAKE-128s",
                                         /* .h_h = */ shake_h,
                                         /* .h_t = */ shake_t};
 
+// reduced values used for results reported in the project monograph!
+// original values are n=16, h=66, d=22, hp=3, a=6, k=33, lg_w=4, m=34
 const slh_param_t slh_dsa_shake_128f = {/* .alg_id = */ "SLH-DSA-SHAKE-128f",
                                         /* .n = */ 16,
-                                        /* .h = */ 66,
-                                        /* .d = */ 22,
-                                        /* .hp = */ 3,
-                                        /* .a = */ 6,
-                                        /* .k = */ 33,
+                                        /* .h = */ 2,
+                                        /* .d = */ 2,
+                                        /* .hp = */ 1,
+                                        /* .a = */ 1,
+                                        /* .k = */ 1,
                                         /* .lg_w = */ 4,
-                                        /* .m = */ 34,
+                                        /* .m = */ 3,
                                         /* .mk_var = */ shake_mk_var,
                                         /* .chain = */ shake_chain,
                                         /* .wots_chain = */ shake_wots_chain,

@@ -33,33 +33,49 @@ int main() {
   #if defined(USE_CROSS)
 
   /* tests with progressively bigger I/O sizes for SHAKE128/SHAKE256 calls */
-  //for(uint8_t i=1; i<=3; i++){
-  //  //input and output strings have 64 bytes
-  //  run_shake128_test(i, 64, 64);
-  //  run_shake256_test(i, 64, 64);
-  //  //input and output strings have 256 bytes (4x bigger)
-  //  run_shake128_test(i, 256, 256);
-  //  run_shake256_test(i, 256, 256);
-  //  //input and output strings have 1024 bytes (4x bigger)
-  //  run_shake128_test(i, 1024, 1024);
-  //  run_shake256_test(i, 1024, 1024);
-  //  //input and output strings have 4096 bytes (4x bigger)
-  //  run_shake128_test(i, 4096, 4096);
-  //  run_shake256_test(i, 4096, 4096);
-  //}
+  //uint8_t seed = 1;
+  ////input and output strings have 64 bytes
+  //neorv32_uart0_printf("\nI/O SIZE = 64 bytes\n");
+  //run_shake128_test(seed, 64, 64);
+  //run_shake256_test(seed, 64, 64);
+  ////input and output strings have 128 bytes
+  //neorv32_uart0_printf("\nI/O SIZE = 128 bytes\n");
+  //run_shake128_test(seed, 128, 128);
+  //run_shake256_test(seed, 128, 128);
+  ////input and output strings have 256 bytes
+  //neorv32_uart0_printf("\nI/O SIZE = 256 bytes\n");
+  //run_shake128_test(seed, 256, 256);
+  //run_shake256_test(seed, 256, 256);
+  ////input and output strings have 512 bytes
+  //neorv32_uart0_printf("\nI/O SIZE = 512 bytes\n");
+  //run_shake128_test(seed, 512, 512);
+  //run_shake256_test(seed, 512, 512);
+  ////input and output strings have 1024 bytes
+  //neorv32_uart0_printf("\nI/O SIZE = 1024 bytes\n");
+  //run_shake128_test(seed, 1024, 1024);
+  //run_shake256_test(seed, 1024, 1024);
+  ////input and output strings have 2048 bytes
+  //neorv32_uart0_printf("\nI/O SIZE = 2048 bytes\n");
+  //run_shake128_test(seed, 2048, 2048);
+  //run_shake256_test(seed, 2048, 2048);
+  ////input and output strings have 4096 bytes
+  //neorv32_uart0_printf("\nI/O SIZE = 4096 bytes\n");
+  //run_shake128_test(seed, 4096, 4096);
+  //run_shake256_test(seed, 4096, 4096);
+  ////input and output strings have 8192 bytes
+  //neorv32_uart0_printf("\nI/O SIZE = 8192 bytes\n");
+  //run_shake128_test(seed, 8192, 8192);
+  //run_shake256_test(seed, 8192, 8192);
 
-  //neorv32_set_seed(1);
-  //run_custom_hash_test();
-
+  neorv32_set_seed(1);
   sk_t SK;
   pk_t PK;
   neorv32_set_seed(1);
-  /* Get performance metrics for CROSS KEYGEN for the parameter set defined in the Makefile*/
+
   neorv32_uart0_printf("CROSS KEYGEN TEST\n");
   //run_CROSS_KEYGEN_ref_test(&SK, &PK);
   run_CROSS_KEYGEN_accelerated_test(&SK, &PK);
 
-  /* Get performance metrics for CROSS SIGN for the parameter set defined in the Makefile*/
   neorv32_uart0_printf("CROSS SIGN TEST\n");
   CROSS_sig_t sig;
   static const char m[] = "test message";
@@ -67,7 +83,6 @@ int main() {
   //run_CROSS_SIGN_ref_test(&SK, m, mlen, &sig);
   run_CROSS_SIGN_accelerated_test(&SK, m, mlen, &sig);
 
-  /* Get performance metrics for CROSS VERIFY for the parameter set defined in the Makefile*/
   neorv32_uart0_printf("CROSS VERIFY TEST\n");
   //run_CROSS_VERIFY_ref_test(&PK, m, mlen, &sig);
   run_CROSS_VERIFY_accelerated_test(&PK, m, mlen, &sig);
@@ -81,7 +96,6 @@ int main() {
   neorv32_uart0_printf("SLHDSA KEYGEN TEST\n");
   //run_SLHDSA_KEYGEN_ref_test(slhdsa_sk, slhdsa_pk, &slh_dsa_shake_128f);
   run_SLHDSA_KEYGEN_accelerated_test(slhdsa_sk, slhdsa_pk, &slh_dsa_LOCO_SHAKE_128f);
-
   neorv32_uart0_printf("SLHDSA SIGN TEST\n");
   static const char m[] = "test message";
   const uint64_t mlen = sizeof(m) - 1;
@@ -89,7 +103,6 @@ int main() {
   memset(entropy, 0x11, sizeof(entropy));
   //run_SLHDSA_SIGN_ref_test(slhdsa_sig, m, mlen, slhdsa_sk, entropy, &slh_dsa_shake_128f);
   run_SLHDSA_SIGN_accelerated_test(slhdsa_sig, m, mlen, slhdsa_sk, entropy, &slh_dsa_LOCO_SHAKE_128f);
-
   neorv32_uart0_printf("SLHDSA VERIFY TEST\n");
   //run_SLHDSA_VERIFY_ref_test(m, mlen, slhdsa_sig, sigByteLen, slhdsa_pk, &slh_dsa_shake_128f);
   run_SLHDSA_VERIFY_accelerated_test(m, mlen, slhdsa_sig, sigByteLen, slhdsa_pk, &slh_dsa_LOCO_SHAKE_128f);

@@ -230,18 +230,18 @@ void CROSS_sign_LOCO_SHAKE(
         /* Fixed endianness marshalling of round counter */
         uint16_t domain_sep_hash = HASH_DOMAIN_SEP_CONST+i+(2*T-1);
 
-        hash(cmt_0[i], cmt_0_i_input, sizeof(cmt_0_i_input), domain_sep_hash);
+        hash_LOCO_SHAKE(cmt_0[i], cmt_0_i_input, sizeof(cmt_0_i_input), domain_sep_hash);
         memcpy(cmt_1_i_input,
                round_seeds+SEED_LENGTH_BYTES*i,
                SEED_LENGTH_BYTES);
 
-        hash(&cmt_1[i*HASH_DIGEST_LENGTH], cmt_1_i_input, sizeof(cmt_1_i_input), domain_sep_hash);
+        hash_LOCO_SHAKE(&cmt_1[i*HASH_DIGEST_LENGTH], cmt_1_i_input, sizeof(cmt_1_i_input), domain_sep_hash);
     }
 
     #if defined(NO_TREES)
-      tree_root(digest_cmt0_cmt1, cmt_0);
+      tree_root_LOCO_SHAKE(digest_cmt0_cmt1, cmt_0);
     #else
-      tree_root(digest_cmt0_cmt1, merkle_tree_0, cmt_0);
+      tree_root_LOCO_SHAKE(digest_cmt0_cmt1, merkle_tree_0, cmt_0);
     #endif
     hash_LOCO_SHAKE(digest_cmt0_cmt1 + HASH_DIGEST_LENGTH, cmt_1, sizeof(cmt_1), HASH_DOMAIN_SEP_CONST);
     hash_LOCO_SHAKE(sig->digest_cmt, digest_cmt0_cmt1, sizeof(digest_cmt0_cmt1), HASH_DOMAIN_SEP_CONST);
@@ -344,10 +344,10 @@ int CROSS_verify_LOCO_SHAKE(
       is_stree_padding_ok = rebuild_leaves(round_seeds_verify, chall_2_verify, sig->path);
     #else
       memset(seed_tree_verify, 0, sizeof(seed_tree_verify));
-      is_stree_padding_ok = rebuild_tree(seed_tree_verify, chall_2_verify, sig->path, sig->salt);
+      is_stree_padding_ok = rebuild_tree_LOCO_SHAKE(seed_tree_verify, chall_2_verify, sig->path, sig->salt);
 
       memset(round_seeds_verify, 0, sizeof(round_seeds_verify));
-      seed_leaves(round_seeds_verify, seed_tree_verify);
+      seed_leaves_LOCO_SHAKE(round_seeds_verify, seed_tree_verify);
     #endif
 
     #if defined(RSDP)
@@ -372,7 +372,7 @@ int CROSS_verify_LOCO_SHAKE(
     int used_rsps = 0;
     int is_signature_ok = 1;
     uint8_t is_packed_padd_ok = 1;
-    CSPRNG_STATE_T csprng_state;
+    //CSPRNG_STATE_T csprng_state;
     for(uint16_t i = 0; i< T; i++){
 
         uint16_t domain_sep_csprng = CSPRNG_DOMAIN_SEP_CONST + i + (2*T-1);
@@ -383,7 +383,7 @@ int CROSS_verify_LOCO_SHAKE(
                    round_seeds_verify+SEED_LENGTH_BYTES*i,
                    SEED_LENGTH_BYTES);
 
-            hash(&cmt_1_verify[i*HASH_DIGEST_LENGTH],cmt_1_i_input_verify,sizeof(cmt_1_i_input_verify), domain_sep_hash);
+            hash_LOCO_SHAKE(&cmt_1_verify[i*HASH_DIGEST_LENGTH],cmt_1_i_input_verify,sizeof(cmt_1_i_input_verify), domain_sep_hash);
 
             /* CSPRNG is fed with concat(seed,salt,round index) represented
                as a 2 bytes little endian unsigned integer */
@@ -393,17 +393,25 @@ int CROSS_verify_LOCO_SHAKE(
             memcpy(csprng_input,round_seeds_verify+SEED_LENGTH_BYTES*i,SEED_LENGTH_BYTES);
 
             /* expand seed[i] into seed_e and seed_u */
-            csprng_initialize(&csprng_state, csprng_input, csprng_input_length, domain_sep_csprng);
-						#if defined(RSDP)
-							/* expand e_bar_prime */
-							csprng_fz_vec(e_bar_prime_verify, &csprng_state);
-						#elif defined(RSDPG)
-							csprng_fz_inf_w(e_G_bar_prime_verify, &csprng_state);
-							fz_inf_w_by_fz_matrix(e_bar_prime_verify,e_G_bar_prime_verify,W_mat_verify);
-							fz_dz_norm_n(e_bar_prime_verify);
-						#endif
+            #if defined(RSDP)
+              totalSqueezeByteLen = ROUND_UP(BITS_N_FZ_CT_RNG,8)/8 + ROUND_UP(BITS_N_FP_CT_RNG,8)/8;
+            #elif defined(RSDPG)
+              totalSqueezeByteLen = ROUND_UP(BITS_M_FZ_CT_RNG,8)/8 + ROUND_UP(BITS_N_FP_CT_RNG,8)/8;
+            #endif
+
+            csprng_initialize_LOCO_SHAKE(csprng_input, csprng_input_length, totalSqueezeByteLen, domain_sep_csprng);
+
+            #if defined(RSDP)
+              /* expand e_bar_prime */
+              csprng_fz_vec_LOCO_SHAKE(e_bar_prime_verify);
+            #elif defined(RSDPG)
+              csprng_fz_inf_w_LOCO_SHAKE(e_G_bar_prime_verify);
+              fz_inf_w_by_fz_matrix(e_bar_prime_verify,e_G_bar_prime_verify,W_mat_verify);
+              fz_dz_norm_n(e_bar_prime_verify);
+            #endif
+
             /* expand u_prime */
-            csprng_fp_vec(u_prime_verify, &csprng_state);
+            csprng_fp_vec_LOCO_SHAKE(u_prime_verify);
             fp_vec_by_restr_vec_scaled(y_verify[i],
                                        e_bar_prime_verify,
                                        chall_1_verify[i],
@@ -451,7 +459,7 @@ int CROSS_verify_LOCO_SHAKE(
             fp_dz_norm_synd(s_prime_verify);
             pack_fp_syn(cmt_0_i_input_verify, s_prime_verify);
 
-            hash(cmt_0_verify[i], cmt_0_i_input_verify, sizeof(cmt_0_i_input_verify), domain_sep_hash);
+            hash_LOCO_SHAKE(cmt_0_verify[i], cmt_0_i_input_verify, sizeof(cmt_0_i_input_verify), domain_sep_hash);
         }
     } /* end for iterating on ZKID iterations */
 
@@ -459,11 +467,13 @@ int CROSS_verify_LOCO_SHAKE(
     assert(is_signature_ok);
     #endif
 
-    uint8_t is_mtree_padding_ok = recompute_root(digest_cmt0_cmt1_verify,
-                                                 cmt_0_verify,
-                                                 sig->proof,
-                                                 chall_2_verify);
-    hash(digest_cmt0_cmt1_verify + HASH_DIGEST_LENGTH, cmt_1_verify, sizeof(cmt_1_verify), HASH_DOMAIN_SEP_CONST);
+    uint8_t is_mtree_padding_ok = recompute_root_LOCO_SHAKE(
+      digest_cmt0_cmt1_verify,
+      cmt_0_verify,
+      sig->proof,
+      chall_2_verify
+    );
+    hash_LOCO_SHAKE(digest_cmt0_cmt1_verify + HASH_DIGEST_LENGTH, cmt_1_verify, sizeof(cmt_1_verify), HASH_DOMAIN_SEP_CONST);
 
     hash_LOCO_SHAKE(digest_cmt_prime_verify, digest_cmt0_cmt1_verify ,sizeof(digest_cmt0_cmt1_verify), HASH_DOMAIN_SEP_CONST);
 
@@ -472,7 +482,7 @@ int CROSS_verify_LOCO_SHAKE(
     }
     memcpy(y_digest_chall_1_verify+T*DENSELY_PACKED_FP_VEC_SIZE, digest_chall_1_verify, HASH_DIGEST_LENGTH);
 
-    hash(digest_chall_2_prime_verify, y_digest_chall_1_verify, sizeof(y_digest_chall_1_verify), HASH_DOMAIN_SEP_CONST);
+    hash_LOCO_SHAKE(digest_chall_2_prime_verify, y_digest_chall_1_verify, sizeof(y_digest_chall_1_verify), HASH_DOMAIN_SEP_CONST);
 
     int does_digest_cmt_match = ( memcmp(digest_cmt_prime_verify,
                                         sig->digest_cmt,

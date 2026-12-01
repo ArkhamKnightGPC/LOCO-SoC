@@ -22,11 +22,9 @@ static inline void print_hex_bytes(const uint8_t *data, size_t len) {
 static inline void reset_HPMs(){
   // for setup, stop all CPU counters
   neorv32_cpu_csr_write(CSR_MCOUNTINHIBIT, -1);
-  __asm__ __volatile__("" ::: "memory");
   // setup base counters
   neorv32_cpu_csr_write(CSR_MCYCLE,   0);
   neorv32_cpu_csr_write(CSR_MINSTRET, 0);
-  __asm__ __volatile__("" ::: "memory");
   // enable all CPU counters
   neorv32_cpu_csr_write(CSR_MCOUNTINHIBIT, 0);
 }

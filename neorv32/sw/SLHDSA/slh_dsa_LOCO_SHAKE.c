@@ -194,137 +194,18 @@ static void LOCO_SHAKE_fors_hash(slh_var_t *var, uint8_t *tmp, uint32_t s)
     }
 }
 
-static void shake_f(slh_var_t *var, uint8_t *h, const uint8_t *m1)
-{
-  sha3_var_t sha3;
-  size_t n = var->prm->n;
-
-  shake256_init(&sha3);
-  shake_update(&sha3, var->pk_seed, n);
-  shake_update(&sha3, (const uint8_t *)var->adrs->u8, 32);
-  shake_update(&sha3, m1, n);
-
-  shake_out(&sha3, h, n);
-}
-
-static void shake_prf(slh_var_t *var, uint8_t *h)
-{
-  shake_f(var, h, var->sk_seed);
-}
-
-static void shake_chain(slh_var_t *var, uint8_t *tmp, const uint8_t *x,
-                        uint32_t i, uint32_t s)
-{
-  uint32_t j, k;
-  uint64_t ks[25];
-  size_t n = var->prm->n;
-  const uint32_t r = (1600 - 256 * 2) / 64; /* SHAKE256 rate */
-  uint32_t n8 = n / 8;                      /* number of words */
-  uint32_t h = n8 + (32 / 8);               /* static part len */
-  uint32_t l = h + n8;                      /* input length */
-
-  if (s == 0)
-  { /* no-op */
-    memmove(tmp, x, n);
-    return;
-  }
-
-  for (k = h; k < l; k++)
-  {
-    ks[k] = 0;
-  }
-  keccak_f1600_xor_bytes(ks, x, 8 * h, n); /* start node */
-  for (j = 0; j < s; j++)
-  {
-    if (j > 0)
-    {
-      memcpy(ks + h, ks, n); /* chaining */
-    }
-    for (k = 0; k < h; k++)
-    {
-      ks[k] = 0;
-    }
-    keccak_f1600_xor_bytes(ks, var->pk_seed, 0, n); /* PK.seed */
-    adrs_set_hash_address(var, i + j);              /* address */
-    keccak_f1600_xor_bytes(ks, var->adrs->u8, 8 * n8, 32);
-
-    /* padding */
-    ks[l] = 0x1F; /* shake padding */
-    for (k = l + 1; k < r - 1; k++)
-    {
-      ks[k] = 0;
-    }
-    ks[r - 1] = UINT64_C(1) << 63; /* rate padding */
-    for (k = r; k < 25; k++)
-    {
-      ks[k] = 0;
-    }
-
-    keccak_f1600(ks); /* permutation */
-  }
-  keccak_f1600_extract_bytes(ks, tmp, 0, n);
-}
-
-/* Combination WOTS PRF + Chain */
-
-static void shake_wots_chain(slh_var_t *var, uint8_t *tmp, uint32_t s)
-{
-  /* PRF secret key */
-  adrs_set_type(var, ADRS_WOTS_PRF);
-  adrs_set_tree_index(var, 0);
-  shake_prf(var, tmp);
-
-  /* chain */
-  adrs_set_type(var, ADRS_WOTS_HASH);
-  shake_chain(var, tmp, tmp, 0, s);
-}
-
-static void shake_fors_hash(slh_var_t *var, uint8_t *tmp, uint32_t s)
-{
-  /* PRF secret key */
-  adrs_set_type(var, ADRS_FORS_PRF);
-  adrs_set_tree_height(var, 0);
-  shake_prf(var, tmp);
-
-  /* hash it again */
-  if (s == 1)
-  {
-    adrs_set_type(var, ADRS_FORS_TREE);
-    shake_f(var, tmp, tmp);
-  }
-}
-
-static void shake_t(slh_var_t *var, uint8_t *h, const uint8_t *m, size_t m_sz)
-{
-  sha3_var_t sha3;
-  size_t n = var->prm->n;
-
-  shake256_init(&sha3);
-  shake_update(&sha3, var->pk_seed, n);
-  shake_update(&sha3, (const uint8_t *)var->adrs->u8, 32);
-  shake_update(&sha3, m, m_sz);
-
-  shake_out(&sha3, h, n);
-}
-
-/* H(PK.seed, ADRS, M2 ) = SHAKE256(PK.seed || ADRS || M2, 8n) */
-
-static void shake_h(slh_var_t *var, uint8_t *h, const uint8_t *m1,
-                    const uint8_t *m2)
-{
-  sha3_var_t sha3;
-  size_t n = var->prm->n;
-
-  shake256_init(&sha3);
-  shake_update(&sha3, var->pk_seed, n);
-  shake_update(&sha3, (const uint8_t *)var->adrs->u8, 32);
-  shake_update(&sha3, m1, n);
-  shake_update(&sha3, m2, n);
-
-  shake_out(&sha3, h, n);
-}
 
 /* LOCO-SHAKE versions of SLH-DSA parameter sets */
+/* core parameters */
+//  uint32_t n;    /* Security level / hash size { 16,24,32 }. */
+//  uint32_t h;    /* Bits h used to select FORS key. */
+//  uint32_t d;    /* Number of hypertree layers d. */
+//  uint32_t hp;   /* Merkle tree height h' (XMSS). */
+//  uint32_t a;    /* String length t = 2**a (FORS). */
+//  uint32_t k;    /* Number of indices (FORS). */
+//  uint32_t lg_w; /* Number of bits in chain index (WOTS+) */
+//  uint32_t m;    /* Length in bytes of message digest. */
+
 const slh_param_t slh_dsa_LOCO_SHAKE_128s = {
     "SLH-DSA-SHAKE-128s", 16, 63, 7, 9, 12, 14, 4, 30,
     LOCO_SHAKE_mk_var, LOCO_SHAKE_chain, LOCO_SHAKE_wots_chain,
@@ -332,11 +213,13 @@ const slh_param_t slh_dsa_LOCO_SHAKE_128s = {
     LOCO_SHAKE_prf_msg, LOCO_SHAKE_f, LOCO_SHAKE_h, LOCO_SHAKE_t
 };
 
+// reduced values used for results reported in the project monograph!
+// original values are n=16, h=66, d=22, hp=3, a=6, k=33, lg_w=4, m=34
 const slh_param_t slh_dsa_LOCO_SHAKE_128f = {
-    "SLH-DSA-SHAKE-128f", 16, 66, 22, 3, 6, 33, 4, 34,
-    LOCO_SHAKE_mk_var, shake_chain, shake_wots_chain,
-    shake_fors_hash, LOCO_SHAKE_h_msg, LOCO_SHAKE_prf,
-    LOCO_SHAKE_prf_msg, LOCO_SHAKE_f, shake_h, shake_t
+    "SLH-DSA-SHAKE-128f", 16, 2, 2, 1, 1, 1, 4, 3,
+    LOCO_SHAKE_mk_var, LOCO_SHAKE_chain, LOCO_SHAKE_wots_chain,
+    LOCO_SHAKE_fors_hash, LOCO_SHAKE_h_msg, LOCO_SHAKE_prf,
+    LOCO_SHAKE_prf_msg, LOCO_SHAKE_f, LOCO_SHAKE_h, LOCO_SHAKE_t
 };
 
 const slh_param_t slh_dsa_LOCO_SHAKE_192s = {

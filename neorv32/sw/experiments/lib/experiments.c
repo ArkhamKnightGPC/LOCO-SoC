@@ -1,17 +1,17 @@
 #include "experiments.h"
 
 #if defined(USE_CROSS)
-// 128 bits of input/output = 16 bytes
-#define MAX_inputByteLen 4100
+
+#define MAX_inputByteLen 16384
 uint8_t input[MAX_inputByteLen];
-#define MAX_outputByteLen 4100
+#define MAX_outputByteLen 16384
 uint8_t output[MAX_outputByteLen];
 
 void run_shake128_test(uint8_t seed, size_t inputByteLen, size_t outputByteLen){
   neorv32_set_seed(seed);
   neorv32_randombytes(input, inputByteLen);
 
-  neorv32_uart0_printf("SHAKE128 TEST\n");
+  neorv32_uart0_printf("\nSHAKE128 TEST\n");
 
   neorv32_uart0_printf("\nREFERENCE\n");
   shake128incctx ctx128;
@@ -39,7 +39,7 @@ void run_shake256_test(uint8_t seed, size_t inputByteLen, size_t outputByteLen){
   neorv32_set_seed(seed);
   neorv32_randombytes(input, inputByteLen);
 
-  neorv32_uart0_printf("SHAKE256 TEST\n");
+  neorv32_uart0_printf("\nSHAKE256 TEST\n");
 
   neorv32_uart0_printf("\nREFERENCE\n");
   shake256incctx ctx256;
