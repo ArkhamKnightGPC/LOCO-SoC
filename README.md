@@ -10,8 +10,6 @@ LOCO-SHA3 is a dedicated digital hardware architecture for [SHA-3 hash and exten
 
 ![](LOCO_SoC.png)
 
-A video demonstration for the project, displaying the experimental setup described here, is [available on Youtube]().
-
 ## Table of contents
 - [Repository setup](#repository-setup)
 - [Experimental setup](#experimental-setup)
