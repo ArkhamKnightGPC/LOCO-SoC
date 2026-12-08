@@ -68,21 +68,17 @@ int main() {
   //run_shake256_test(seed, 8192, 8192);
 
   neorv32_set_seed(1);
+  neorv32_uart0_printf("CROSS KEYGEN TEST\n");
   sk_t SK;
   pk_t PK;
-  neorv32_set_seed(1);
-
-  neorv32_uart0_printf("CROSS KEYGEN TEST\n");
   //run_CROSS_KEYGEN_ref_test(&SK, &PK);
   run_CROSS_KEYGEN_accelerated_test(&SK, &PK);
-
   neorv32_uart0_printf("CROSS SIGN TEST\n");
   CROSS_sig_t sig;
   static const char m[] = "test message";
   const uint64_t mlen = sizeof(m) - 1;
   //run_CROSS_SIGN_ref_test(&SK, m, mlen, &sig);
   run_CROSS_SIGN_accelerated_test(&SK, m, mlen, &sig);
-
   neorv32_uart0_printf("CROSS VERIFY TEST\n");
   //run_CROSS_VERIFY_ref_test(&PK, m, mlen, &sig);
   run_CROSS_VERIFY_accelerated_test(&PK, m, mlen, &sig);

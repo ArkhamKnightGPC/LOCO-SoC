@@ -4,17 +4,17 @@ void init_LOCO_SHAKE(
     uint8_t sha3_mode,
     unsigned int totalSqueezeByteLen
 ){
-    /* REG[1] := output_length
+    //force clear on REG[0] to reset FSM and internal registers
+    NEORV32_CFS->REG[0] = 1;
+
+    /* REG[2] := output_length
     => exact output size needs to be configured from the start for incremental squeezes */
-    NEORV32_CFS->REG[1] = totalSqueezeByteLen*8;
+    NEORV32_CFS->REG[2] = totalSqueezeByteLen*8;
 
-    NEORV32_CFS->REG[0] = 0x01; //force clear on bit[0] to reset FSM and internal registers
+    //set sha3_mode on REG[1]
+    NEORV32_CFS->REG[1] = sha3_mode;
 
-    if(sha3_mode == 0){ //set sha3_mode on bit[1]
-        NEORV32_CFS->REG[0] = 0x00;
-    }else{
-        NEORV32_CFS->REG[0] = 0x02;
-    }
+    NEORV32_CFS->REG[0] = 0;
 }
 
 void absorb_LOCO_SHAKE_inc(

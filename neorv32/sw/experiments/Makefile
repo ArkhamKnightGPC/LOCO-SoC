@@ -19,7 +19,7 @@ USER_FLAGS += -ggdb -gdwarf-3
 
 #####################################################
 # Processor IMEM size
-USER_FLAGS += -Wl,--defsym,__neorv32_rom_size=128k
+USER_FLAGS += -Wl,--defsym,__neorv32_rom_size=64k
 USER_FLAGS += -Wl,--defsym,__neorv32_rom_base=0x00000000
 # Processor DMEM size
 USER_FLAGS += -Wl,--defsym,__neorv32_ram_size=256k
@@ -43,8 +43,7 @@ APP_INC += -I$(ROOT_DIR)/common
 USER_FLAGS += -ffunction-sections -fdata-sections
 USER_FLAGS += -Wl,--gc-sections
 USER_FLAGS += -flto
-USER_FLAGS += -fno-unwind-tables -fno-asynchronous-unwind-tables -fomit-frame-pointer
-#USER_FLAGS += -fno-schedule-insns -fno-schedule-insns2 -fno-strict-aliasing -fno-inline
+USER_FLAGS += -fno-unwind-tables -fno-asynchronous-unwind-tables
 
 # Conditional Configuration based on ALGO
 ifeq ($(ALGO), SLHDSA)

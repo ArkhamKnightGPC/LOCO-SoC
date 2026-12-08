@@ -34,7 +34,7 @@ end neorv32_cfs;
 architecture neorv32_cfs_rtl of neorv32_cfs is
 
   -- exemplary CFS interface registers --
-  type cfs_regs_t is array (0 to 1) of std_logic_vector(31 downto 0);
+  type cfs_regs_t is array (0 to 2) of std_logic_vector(31 downto 0);
   signal cfs_reg_wr : cfs_regs_t; -- for WRITE accesses
   signal cfs_reg_rd : cfs_regs_t; -- for READ accesses
 
@@ -46,8 +46,9 @@ begin
   -- These are intended as "conduits" to propagate custom CFS signals between the CFS and the processor top entity.
 
   cfs_out_o(0) <= cfs_reg_wr(0)(0); -- clear = REG[0] bit 0
-  cfs_out_o(1) <= cfs_reg_wr(0)(1); -- sha3_mode = REG[0] bit 1
-  cfs_out_o(33 downto 2) <= cfs_reg_wr(1); -- output_length = REG[1]
+  cfs_out_o(1) <= cfs_reg_wr(1)(0); -- sha3_mode = REG[1] bit 0
+  cfs_out_o(33 downto 2) <= cfs_reg_wr(2); -- output_length = REG[2]
+
   cfs_out_o(255 downto 34) <= (others => '0'); -- (not used)
 
 
@@ -70,8 +71,11 @@ begin
   bus_access: process(rstn_i, clk_i)
   begin
     if (rstn_i = '0') then
+
       cfs_reg_wr(0) <= (others => '0');
       cfs_reg_wr(1) <= (others => '0');
+      cfs_reg_wr(2) <= (others => '0');
+
       bus_rsp_o     <= rsp_terminate_c;
     elsif rising_edge(clk_i) then -- synchronous interface for read and write accesses
       -- transfer/access acknowledge --
@@ -84,11 +88,17 @@ begin
 
         -- write access (word-wise) --
         if (bus_req_i.rw = '1') then
+
           if (bus_req_i.addr(15 downto 2) = "00000000000000") then -- 16-bit byte address = 14-bit word address
             cfs_reg_wr(0) <= bus_req_i.data;
           end if;
+
           if (bus_req_i.addr(15 downto 2) = "00000000000001") then
             cfs_reg_wr(1) <= bus_req_i.data;
+          end if;
+
+          if (bus_req_i.addr(15 downto 2) = "00000000000010") then
+            cfs_reg_wr(2) <= bus_req_i.data;
           end if;
 
         -- read access (word-wise) --
@@ -96,6 +106,7 @@ begin
           case bus_req_i.addr(15 downto 2) is -- 16-bit byte address = 14-bit word address
             when "00000000000000" => bus_rsp_o.data <= cfs_reg_rd(0);
             when "00000000000001" => bus_rsp_o.data <= cfs_reg_rd(1);
+            when "00000000000010" => bus_rsp_o.data <= cfs_reg_rd(2);
             when others           => bus_rsp_o.data <= (others => '0');
           end case;
         end if;
@@ -112,6 +123,7 @@ begin
 
   cfs_reg_rd(0) <= cfs_reg_wr(0);
   cfs_reg_rd(1) <= cfs_reg_wr(1);
+  cfs_reg_rd(2) <= cfs_reg_wr(2);
 
 
 end neorv32_cfs_rtl;
