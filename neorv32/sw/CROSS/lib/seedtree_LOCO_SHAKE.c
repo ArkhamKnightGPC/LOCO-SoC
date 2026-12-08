@@ -15,20 +15,26 @@
 
 #if defined(NO_TREES)
 
-int seed_leaves_LOCO_SHAKE(unsigned char rounds_seeds[T*SEED_LENGTH_BYTES],
-                const unsigned char root_seed[SEED_LENGTH_BYTES],
-                const unsigned char salt[SALT_LENGTH_BYTES]){
-   const uint32_t csprng_input_len = SALT_LENGTH_BYTES +
-                                     SEED_LENGTH_BYTES;
-   unsigned char csprng_input[csprng_input_len];
-   memcpy(csprng_input,root_seed,SEED_LENGTH_BYTES);
-   memcpy(csprng_input+SEED_LENGTH_BYTES,salt,SALT_LENGTH_BYTES);
+int seed_leaves_LOCO_SHAKE(
+    unsigned char rounds_seeds[T*SEED_LENGTH_BYTES],
+    const unsigned char root_seed[SEED_LENGTH_BYTES],
+    const unsigned char salt[SALT_LENGTH_BYTES]
+){
+    const uint32_t csprng_input_len = SALT_LENGTH_BYTES + SEED_LENGTH_BYTES;
+    unsigned char csprng_input[csprng_input_len];
+    memcpy(csprng_input, root_seed, SEED_LENGTH_BYTES);
+    memcpy(csprng_input + SEED_LENGTH_BYTES, salt, SALT_LENGTH_BYTES);
 
-   unsigned char quad_seed[4*SEED_LENGTH_BYTES];
+    unsigned char quad_seed[4*SEED_LENGTH_BYTES];
 
-   totalSqueezeByteLen = 4*SEED_LENGTH_BYTES;
-   csprng_initialize_LOCO_SHAKE(csprng_input, csprng_input_len, totalSqueezeByteLen, CSPRNG_DOMAIN_SEP_CONST);
-   csprng_randombytes_LOCO_SHAKE(quad_seed, 4*SEED_LENGTH_BYTES);
+    totalSqueezeByteLen = 4*SEED_LENGTH_BYTES;
+    csprng_initialize_LOCO_SHAKE(
+        csprng_input,
+        csprng_input_len,
+        totalSqueezeByteLen,
+        CSPRNG_DOMAIN_SEP_CONST
+    );
+    csprng_randombytes_LOCO_SHAKE(quad_seed, 4*SEED_LENGTH_BYTES);
 
 
    int remainders[4] = {0};
@@ -43,9 +49,16 @@ int seed_leaves_LOCO_SHAKE(unsigned char rounds_seeds[T*SEED_LENGTH_BYTES],
         dsc_counter += 1;
 
         totalSqueezeByteLen = (T/4+remainders[i])*SEED_LENGTH_BYTES;
-        csprng_initialize_LOCO_SHAKE(csprng_input, csprng_input_len, totalSqueezeByteLen, CSPRNG_DOMAIN_SEP_CONST + dsc_counter);
-        csprng_randombytes_LOCO_SHAKE(&rounds_seeds[((T/4)*i+offset)*SEED_LENGTH_BYTES],
-                            (T/4+remainders[i])*SEED_LENGTH_BYTES);
+        csprng_initialize_LOCO_SHAKE(
+            csprng_input,
+            csprng_input_len,
+            totalSqueezeByteLen,
+            CSPRNG_DOMAIN_SEP_CONST + dsc_counter
+        );
+        csprng_randombytes_LOCO_SHAKE(
+            &rounds_seeds[((T/4)*i+offset)*SEED_LENGTH_BYTES],
+            (T/4+remainders[i])*SEED_LENGTH_BYTES
+        );
 
         offset += remainders[i];
    }
@@ -110,7 +123,12 @@ void gen_seed_tree_LOCO_SHAKE(
 
             /* Generate the children (stored contiguously).
              * By construction, the tree has always two children */
-            csprng_initialize_LOCO_SHAKE(csprng_input, csprng_input_len, domain_sep);
+            totalSqueezeByteLen = 2*SEED_LENGTH_BYTES;
+            csprng_initialize_LOCO_SHAKE(
+                csprng_input,
+                csprng_input_len,
+                totalSqueezeByteLen,
+                domain_sep);
             csprng_randombytes_LOCO_SHAKE(
                 seed_tree + left_child_node*SEED_LENGTH_BYTES,
                 2*SEED_LENGTH_BYTES
@@ -177,8 +195,16 @@ uint8_t rebuild_tree_LOCO_SHAKE(unsigned char
                 uint16_t domain_sep = CSPRNG_DOMAIN_SEP_CONST + current_node;
 
                 /* expand the children (stored contiguously), by construction always two children */
-                csprng_initialize_LOCO_SHAKE(csprng_input, csprng_input_len, domain_sep);
-                csprng_randombytes_LOCO_SHAKE(seed_tree + left_child*SEED_LENGTH_BYTES, 2*SEED_LENGTH_BYTES);
+                totalSqueezeByteLen = 2*SEED_LENGTH_BYTES;
+                csprng_initialize_LOCO_SHAKE(
+                    csprng_input,
+                    csprng_input_len,
+                    totalSqueezeByteLen,
+                    domain_sep);
+                csprng_randombytes_LOCO_SHAKE(
+                    seed_tree + left_child*SEED_LENGTH_BYTES,
+                    2*SEED_LENGTH_BYTES
+                );
             }
         }
         start_node += npl[level];
